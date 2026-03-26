@@ -1,4 +1,6 @@
 const { insertUser } = require("../models/user.model");
+const { getUsers } = require("../models/user.model");
+const { deleteUser } = require("../models/user.model");
 
 exports.createUser = (req, res) => {
   const { name, email } = req.body;
@@ -19,7 +21,7 @@ exports.createUser = (req, res) => {
   });
 };
 
-const { getUsers } = require("../models/user.model");
+
 
 exports.fetchUsers = (req, res) => {
   getUsers((err, results) => {
@@ -36,5 +38,21 @@ exports.fetchUsers = (req, res) => {
       message: "Users fetched successfully ✅",
       data: results,
     });
+  });
+};
+
+exports.removeUser = (req, res) => {
+  const { id } = req.params;
+
+  deleteUser(id, (err, result) => {
+    if (err) {
+      return res.status(500).json({ error: err });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json({ message: "User deleted successfully ✅" });
   });
 };

@@ -11,3 +11,8 @@ exports.getUsers = (callback) => {
 
   db.query(sql, callback);
 };
+exports.deleteUser = (id, callback) => {
+  const sql = "DELETE FROM users WHERE id = ?";
+
+  db.query(sql, [id], callback);
+};
