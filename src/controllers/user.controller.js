@@ -1,3 +1,4 @@
+const db = require("../config/db");
 const { insertUser } = require("../models/user.model");
 const { getUsers } = require("../models/user.model");
 const { deleteUser } = require("../models/user.model");
@@ -8,28 +9,36 @@ exports.createUser = (req, res) => {
   if (!name || !email) {
     return res.status(400).json({ message: "All fields required" });
   }
+  console.log("name:", name, "email:", email);
 
-  insertUser(name, email, (err, result) => {
-    if (err) {
-      return res.status(500).json({ error: err });
-    }
+  const q = "SELECT * FROM users WHERE email = ?";
+  db.query(q, [email], (error, result) => {
+    if (error) return res.status(500).json({ error: err });
 
-    res.json({
-      message: "User added successfully ✅",
-      data: result,
+    if (result.length > 0)
+      return res
+        .status(409)
+        .json({ success: false, message: "User already exists." });
+    insertUser(name, email, (err, result) => {
+      if (err) {
+        return res.status(500).json({ error: err });
+      }
+
+      res.json({
+        message: "User added successfully ✅",
+        data: result,
+      });
     });
   });
 };
 
-
-
 exports.fetchUsers = (req, res) => {
   getUsers((err, results) => {
     if (err) {
-      return res.status(500).json({ 
-        success:false,
-        error: err 
-    });
+      return res.status(500).json({
+        success: false,
+        error: err,
+      });
     }
 
     res.json({
