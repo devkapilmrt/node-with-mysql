@@ -1,9 +1,10 @@
 const db = require("../config/db");
 
-exports.insertUser = (name, email, callback) => {
-  const sql = "INSERT INTO users (name, email) VALUES (?, ?)";
+exports.insertUser = (name, email, profile, password, callback) => {
+  const sql =
+    "INSERT INTO users (name, email, profile,password) VALUES (?, ?, ?,?)";
 
-  db.query(sql, [name, email], callback);
+  db.query(sql, [name, email, profile, password], callback);
 };
 
 exports.getUsers = (callback) => {
